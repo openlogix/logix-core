@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prepares an unpacked local logix-core for the host platform without .tgz
-# compression, for local development with LOGIX_ENGINE_DEV_CORE_FOLDER.
+# compression, for local development with LOGIX_DEV_ENGINE_CORE_FOLDER.
 #
 # Usage: scripts/build-dev.sh [--work <folder>] [--force]
 #
@@ -17,15 +17,14 @@ Prepares an unpacked local logix-core for the current platform and prints its
 absolute path on stdout (all progress output goes to stderr).
 
 Options:
-  --work <folder>  Work and cache folder (default: $LOGIX_CORE_DEV_WORK_FOLDER
-                   or ~/.logix/core-dev)
+  --work <folder>  Work and cache folder (default: ~/.logix/core-dev)
   --force          Rebuild local components and re-unpack logix-core even when
                    cached stamps match
   -h, --help       Show this help and exit
 EOF
 }
 
-work="${LOGIX_CORE_DEV_WORK_FOLDER:-$HOME/.logix/core-dev}"
+work="$HOME/.logix/core-dev"
 force=0
 
 while [ $# -gt 0 ]; do
