@@ -170,8 +170,7 @@ publishing a pre-release, run `scripts/build-dev.sh`:
 
 1. It builds `logix-viewer` out of the repo (and `wdi-simple` on Windows)
    only when its inputs change, caches upstream downloads under
-   `~/.logix/core-dev/downloads/<platform>/` (or `--work` /
-   `LOGIX_CORE_DEV_WORK_FOLDER`), and runs `scripts/build.py` without `--out`
+   `~/.logix/core-dev/downloads/<platform>/` (or `--work`), and runs `scripts/build.py` without `--out`
    so the unpacked core stays in
    `~/.logix/core-dev/<platform>/logix-core/` without `.tgz` compression.
 2. Repeated runs check a stamp over `pins.json`, `scripts/build.py`,
@@ -179,7 +178,7 @@ publishing a pre-release, run `scripts/build-dev.sh`:
    nothing changed (pass `--force` to rebuild and re-unpack).
 3. Progress goes to `stderr` and only the unpacked core's absolute path goes
    to `stdout`, so Logix Engine can be pointed at it directly via
-   `LOGIX_ENGINE_DEV_CORE_FOLDER="$(scripts/build-dev.sh)"`.
+   `LOGIX_DEV_ENGINE_CORE_FOLDER="$(scripts/build-dev.sh)"`.
 
 ### Moving to a new upstream release (such as a newer YosysHQ suite)
 

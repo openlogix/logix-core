@@ -66,17 +66,15 @@ cache folder or `--force` to rebuild and re-unpack.
 **With Logix IDE** (from a [`logix-ide`](https://github.com/openlogix/logix-ide) clone):
 
 ```sh
-# Build and use this logix-core clone directly:
-scripts/run.sh --core-repo-dir ../logix-core
-
-# Or run the whole stack (engine, core, catalog and examples) from local sibling clones:
-scripts/run.sh --all-local
+scripts/run.sh --core-repo-dir /path/to/logix-core
 ```
+
+Its other options (`--engine-repo-dir`, `--catalog-repo-dir`, `--examples-local`) add a local Logix Engine, `logix-catalog` and examples, each from its own clone's path; with all of them, nothing is downloaded.
 
 **With Logix Engine** (from a [`logix-engine`](https://github.com/openlogix/logix-engine) clone, so its tests or MCP sessions use the local folder instead of downloading a `logix-core` release):
 
 ```sh
-export LOGIX_ENGINE_DEV_CORE_FOLDER="$(/path/to/logix-core/scripts/build-dev.sh)"
+export LOGIX_DEV_ENGINE_CORE_FOLDER="$(/path/to/logix-core/scripts/build-dev.sh)"
 scripts/test.sh
 scripts/run-in-claude.sh
 ```

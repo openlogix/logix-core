@@ -16,7 +16,7 @@ With --out, packs the unpacked folder as a reproducible .tgz (fixed file
 order, times and owners, so the same pins give the same bytes and the same
 SHA-256), as used by CI and releases. Without --out, leaves the unpacked
 <work>/<platform>/logix-core folder in place and skips .tgz compression, for
-local development with LOGIX_ENGINE_DEV_CORE_FOLDER.
+local development with LOGIX_DEV_ENGINE_CORE_FOLDER.
 
 Not a product: logix-core is meant only for Logix Engine, which downloads
 and runs it, and its content may change at any time.
