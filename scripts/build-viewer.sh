@@ -19,9 +19,11 @@ py="$(command -v python3 || command -v python)"
 export RUSTFLAGS="--remap-path-prefix=$repo=logix-core --remap-path-prefix=$HOME=~"
 cargo build --release --locked
 
-exe=target/release/logix-viewer
-[ "${platform#windows}" != "$platform" ] && exe=target/release/logix-viewer.exe
+target_dir="${CARGO_TARGET_DIR:-target}"
+exe="$target_dir/release/logix-viewer"
+[ "${platform#windows}" != "$platform" ] && exe="$target_dir/release/logix-viewer.exe"
 stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
 "$py" bundle.py --platform "$platform" --binary "$exe" --out "$stage/logix-viewer"
 # A .tgz, not a zip, so the programs keep their executable bit; fixed
 # order, times and owners, so the same source gives the same bytes.

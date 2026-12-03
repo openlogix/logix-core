@@ -27,7 +27,8 @@ The shared Open Logix rules (products, principles, wording, license, folder name
 ## Layout
 
 - `pins.json`: the components and their pinned upstream files, per platform.
-- `scripts/build.py`: builds one platform's package (`--platform`, `--out`, `--work`, `--package-tag`). Needs Python 3.12+, the `gh` CLI and `requirements.txt` (msgpack).
+- `scripts/build.py`: builds one platform's package (`--platform`, `--out`, `--work`, `--package-tag`). Needs Python 3.12+, the `gh` CLI and `requirements.txt` (msgpack). Without `--out`, leaves the unpacked core in `<work>/<platform>/logix-core` and skips `.tgz` compression.
+- `scripts/build-dev.sh`: prepares an unpacked local `logix-core` for the current platform in `~/.logix/core-dev/<platform>/logix-core` (reusing cached downloads and building `logix-viewer` outside the repo), and prints its path on `stdout` for `LOGIX_ENGINE_DEV_CORE_FOLDER`.
 - `scripts/fpgas.py`: the FPGAs the tools can build, per toolchain, in the tools' terms, written into `logix-core.json` `fpgas` (docs/design.md, The FPGA list). It reads data files only, never runs the tools, so every platform builds on Linux. Logix Engine's tests check its pinned catalog against it. A local run downloads about 2 GB per platform into `_work/`.
 - `scripts/build-viewer.sh`: builds Logix Viewer for the platform it runs on, into the `.tgz` `build.py` takes as the `logix-viewer` component's download.
 - `scripts/build-wdi-simple.sh`: builds `wdi-simple.exe` from the pinned libwdi source (MSYS2 on Windows), into the zip `build.py` takes as the component's download.

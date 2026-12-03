@@ -122,10 +122,10 @@ but unused today.
    nothing that changes from day to day, so it doesn't break
    reproducibility; the build details (date, workflow run) are in the
    release's `BUILD-INFO.json`, beside the packages.
-6. **openXC7 stays upstream's to build:** it's built today in cavearr's
-   repo, which is to move to the openXC7 project and, with no date set, into
-   the YosysHQ suite. Logix takes its release like the others and takes no
-   responsibility for the build.
+6. **openXC7 stays upstream's to build:** it's built today in
+   [`openXC7/distribution`](https://github.com/openXC7/distribution) and,
+   with no date set, is to move into the YosysHQ suite. Logix takes its
+   release like the others and takes no responsibility for the build.
 7. **The engine's remote config** (`remote-config/logix-engine/<version>/`
    in the engine's repo, a config file per channel) names the release and
    file of `logix-core` here, and of `logix-catalog`; the engine checks each
@@ -162,6 +162,24 @@ core is built on Linux:
 | Xilinx 7-series | openXC7's own inventory, `XILINX-PARTS-INVENTORY.json` (the parts its release built) |
 
 ## Processes
+
+### Trying changes locally before a release
+
+To test changes to `pins.json` or `apps/viewer/` with Logix Engine before
+publishing a pre-release, run `scripts/build-dev.sh`:
+
+1. It builds `logix-viewer` out of the repo (and `wdi-simple` on Windows)
+   only when its inputs change, caches upstream downloads under
+   `~/.logix/core-dev/downloads/<platform>/` (or `--work` /
+   `LOGIX_CORE_DEV_WORK_FOLDER`), and runs `scripts/build.py` without `--out`
+   so the unpacked core stays in
+   `~/.logix/core-dev/<platform>/logix-core/` without `.tgz` compression.
+2. Repeated runs check a stamp over `pins.json`, `scripts/build.py`,
+   `scripts/fpgas.py` and the cached downloads, returning immediately when
+   nothing changed (pass `--force` to rebuild and re-unpack).
+3. Progress goes to `stderr` and only the unpacked core's absolute path goes
+   to `stdout`, so Logix Engine can be pointed at it directly via
+   `LOGIX_ENGINE_DEV_CORE_FOLDER="$(scripts/build-dev.sh)"`.
 
 ### Moving to a new upstream release (such as a newer YosysHQ suite)
 
@@ -259,11 +277,11 @@ icon. Its source is this repo's `apps/viewer/` (Rust: tao, wry, muda, rfd).
 
 ### openXC7
 
-1. Its pin names an openXC7 build release (cavearr's repo now, the openXC7
-   project later) built against a YosysHQ release. Each openXC7 package's
-   `BUILD-INFO.json` names that release (`yosys-release-tag`), and the build
-   fails unless it's the YosysHQ release pinned here (`scripts/build.py`,
-   `check_yosys_release`).
+1. Its pin names an openXC7 build release
+   ([`openXC7/distribution`](https://github.com/openXC7/distribution)) built
+   against a YosysHQ release. Each openXC7 package's `BUILD-INFO.json` names
+   that release (`yosys-release-tag`), and the build fails unless it's the
+   YosysHQ release pinned here (`scripts/build.py`, `check_yosys_release`).
 2. A new YosysHQ release and its matching openXC7 build move in one pull
    request; once openXC7 is in the YosysHQ suite, its folder goes away.
 

@@ -2,16 +2,21 @@
 """Builds logix-core for one platform (docs/design.md).
 
     scripts/build.py --platform darwin-arm64 --out _out [--work _work]
+    scripts/build.py --platform darwin-arm64 [--work _work]
 
 Reads pins.json, downloads each pinned upstream file for the platform
 (GitHub releases through the `gh` CLI, other files by URL; a tool built from
 source, such as wdi-simple, must already be in the downloads folder), unpacks each
 into its own subfolder unchanged (only a single top-level folder is
-stripped), checks that the programs Logix Engine runs are there, writes
+stripped), checks that the programs Logix Engine runs are there, and writes
 logix-core.json (what's inside, how to run it, and the FPGAs the tools can
-build: scripts/fpgas.py), and packs it all as a reproducible
-.tgz: fixed file order, times and owners, so the same pins give the same
-bytes and the same SHA-256.
+build: scripts/fpgas.py).
+
+With --out, packs the unpacked folder as a reproducible .tgz (fixed file
+order, times and owners, so the same pins give the same bytes and the same
+SHA-256), as used by CI and releases. Without --out, leaves the unpacked
+<work>/<platform>/logix-core folder in place and skips .tgz compression, for
+local development with LOGIX_ENGINE_DEV_CORE_FOLDER.
 
 Not a product: logix-core is meant only for Logix Engine, which downloads
 and runs it, and its content may change at any time.
@@ -226,7 +231,7 @@ def pack(core: Path, out: Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--platform", required=True, choices=PLATFORMS)
-    ap.add_argument("--out", required=True, help="folder for the .tgz")
+    ap.add_argument("--out", default=None, help="folder for the .tgz (omit to leave unpacked)")
     ap.add_argument("--work", default="_work", help="scratch folder for downloads")
     ap.add_argument("--package-tag", default="", help="yyyymmdd for the file name")
     args = ap.parse_args()
@@ -280,6 +285,10 @@ def main() -> None:
     # Engine checks its pinned catalog against it.
     meta["fpgas"] = fpgas.list_fpgas(core)
     (core / "logix-core.json").write_text(json.dumps(meta, indent=2) + "\n")
+
+    if args.out is None:
+        print(f"Unpacked logix-core ({args.platform}): {core}")
+        return
 
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)

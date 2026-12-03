@@ -25,7 +25,7 @@ upstream source, and `logix-viewer/`, Open Logix's own program:
 | Folder | Upstream | Platforms |
 | --- | --- | --- |
 | `oss-cad-suite/` | [YosysHQ OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build): yosys, nextpnr, icestorm, Project Trellis, Apycula, Icarus Verilog, Verilator, openFPGALoader and more | macOS (Apple Silicon), Linux x64, Windows x64 |
-| `openxc7/` | [openXC7](https://github.com/cavearr/toolchain-openxc7-releases): nextpnr-xilinx and the Project X-Ray tools and database | macOS (Apple Silicon), Linux x64, Windows x64 |
+| `openxc7/` | [openXC7](https://github.com/openXC7/distribution): nextpnr-xilinx and the Project X-Ray tools and database | macOS (Apple Silicon), Linux x64, Windows x64 |
 | `verible/` | [CHIPS Alliance Verible](https://github.com/chipsalliance/verible): the Verilog formatter and language server | macOS (Apple Silicon), Linux x64, Windows x64 |
 | `elkjs/` | [ELK for JavaScript](https://github.com/kieler/elkjs) (the Eclipse Layout Kernel), which lays out Logix Engine's design diagrams; the engine runs it itself | macOS (Apple Silicon), Linux x64, Windows x64 |
 | `wdi-simple/` | [libwdi](https://github.com/pbatard/libwdi)'s `wdi-simple`, which installs the WinUSB driver some boards need on Windows; Logix Engine runs it. libwdi publishes no build of it, so it's built here from libwdi's source, unmodified | Windows x64 |
@@ -47,6 +47,41 @@ packs a reproducible `.tgz`, so the same pins always give the same SHA-256.
 The [build workflow](.github/workflows/build-pre-release.yaml) runs it for
 each platform and publishes the day's pre-release, on every change and daily. Old pre-releases are deleted by the shared policy: one stays while a remote config names it, or while it's among the 5 newest. [`docs/design.md`](docs/design.md)
 has the reasons and the processes.
+
+## Trying changes locally
+
+To try changes to `pins.json` or `apps/viewer/` before opening a pull request,
+prepare an unpacked local core with
+[`scripts/build-dev.sh`](scripts/build-dev.sh) and test it through Logix Engine
+or a frontend such as Logix IDE without publishing a pre-release.
+
+`scripts/build-dev.sh` needs Python 3.12+, `gh` and Rust (for `apps/viewer/`).
+It builds Logix Viewer out of the repo (and `wdi-simple` on Windows), reuses
+cached upstream downloads in `~/.logix/core-dev/`, skips `.tgz` compression to
+leave the unpacked folder ready at `~/.logix/core-dev/<platform>/logix-core`,
+and prints its path on `stdout` (progress goes to `stderr`). Repeated runs
+return immediately when nothing changed; pass `--work <folder>` to change the
+cache folder or `--force` to rebuild and re-unpack.
+
+**With Logix IDE** (from a [`logix-ide`](https://github.com/openlogix/logix-ide) clone):
+
+```sh
+# Build and use this logix-core clone directly:
+scripts/run.sh --core-repo-dir ../logix-core
+
+# Or run the whole stack (engine, core, catalog and examples) from local sibling clones:
+scripts/run.sh --all-local
+```
+
+**With Logix Engine** (from a [`logix-engine`](https://github.com/openlogix/logix-engine) clone, so its tests or MCP sessions use the local folder instead of downloading a `logix-core` release):
+
+```sh
+export LOGIX_ENGINE_DEV_CORE_FOLDER="$(/path/to/logix-core/scripts/build-dev.sh)"
+scripts/test.sh
+scripts/run-in-claude.sh
+```
+
+See [`docs/design.md`](docs/design.md) for the design details.
 
 ## License
 
