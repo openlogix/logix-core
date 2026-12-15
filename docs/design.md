@@ -59,9 +59,9 @@ and variables for them.
 | Apio package | What's in it | Taken from | macOS ARM | Linux x64 | Windows x64 | Logix |
 | --- | --- | --- | --- | --- | --- | --- |
 | `definitions` | Apio's boards, FPGAs and programmers (`boards.jsonc`, `fpgas.jsonc`, `programmers.jsonc`), 100 examples | `fpgawars/apio-definitions` (Apio's own data) | yes | yes | yes | not used: Logix Catalog and the frontends' examples |
-| `oss-cad-suite` | the whole YosysHQ suite, copied as is (minus its `VERSION` file), with `dot` on macOS and Linux | YosysHQ `oss-cad-suite-build`, release 2026-11-04 | `.tgz` (526 MB) | `.tgz` | `.tgz` | `oss-cad-suite/` |
+| `oss-cad-suite` | the whole YosysHQ suite, copied as is (minus its `VERSION` file), with `dot` on macOS and Linux | YosysHQ `oss-cad-suite-build`, release `yosyshq-release` (`pins.json`) | `.tgz` (526 MB) | `.tgz` | `.tgz` | `oss-cad-suite/` |
 | `oss-cad-suite`, added | four generated part lists, `<ARCH>-PARTS-INDEX.json` (iCE40, ECP5, Gowin, MachXO2) | Apio's `fpgas_definitions.py` | yes | yes | yes | not used: Logix Catalog's FPGA files |
-| `openxc7` | nextpnr-xilinx, `fasm2frames`, `xc7frames2bit`, the Project X-Ray database, the chip databases | `cavearr/toolchain-openxc7-releases`, release 2026-11-05 | `.tgz` (124 MB) | `.tgz` | `.tgz` | `openxc7/` |
+| `openxc7` | nextpnr-xilinx, `fasm2frames`, `xc7frames2bit`, the Project X-Ray database, the chip databases | `openXC7/distribution`, release `yosyshq-release` (`pins.json`) | `.tgz` (124 MB) | `.tgz` | `.tgz` | `openxc7/` |
 | `verible` | the Verible tools | chipsalliance `verible`, release v0.0-4294-gc1d8f5e8 | `.tar.gz` (8 MB) | static `.tar.gz` | `.zip` | `verible/` |
 | `drivers` | `zadig.exe` (+ `zadig.ini`), `serial_install.exe`, `ftdi_eeprom.exe` | committed as files in `fpgawars/tools-drivers` | none | none | yes | `wdi-simple/` |
 | `graphviz` | Graphviz's `dot` | Graphviz 12.1.2, Windows build | none | none | yes | not used: Logix Engine lays out and draws its diagrams itself, with `elkjs/` |
@@ -276,13 +276,24 @@ icon. Its source is this repo's `apps/viewer/` (Rust: tao, wry, muda, rfd).
 
 ### openXC7
 
-1. Its pin names an openXC7 build release
-   ([`openXC7/distribution`](https://github.com/openXC7/distribution)) built
-   against a YosysHQ release. Each openXC7 package's `BUILD-INFO.json` names
-   that release (`yosys-release-tag`), and the build fails unless it's the
-   YosysHQ release pinned here (`scripts/build.py`, `check_yosys_release`).
-2. A new YosysHQ release and its matching openXC7 build move in one pull
-   request; once openXC7 is in the YosysHQ suite, its folder goes away.
+1. **One date for both:** openXC7
+   ([`openXC7/distribution`](https://github.com/openXC7/distribution)) builds
+   one release per YosysHQ suite release, tagged with the suite's date
+   (since 2026-12-13), and marks it stable, and Latest when it's the newest,
+   only once its validation passes on the three platforms (its release's
+   `VALIDATION.json`). So `pins.json` names one date, `yosyshq-release`, and
+   both `oss-cad-suite` and `openxc7` take their release and file names from
+   it (`${YOSYSHQ_RELEASE}`, `${YOSYSHQ_YYYYMMDD}`; `scripts/pins.py` fills
+   them in). A YosysHQ date with no openXC7 release (none was built, or its
+   validation failed) can't be pinned.
+2. **Checked anyway:** each openXC7 package's `BUILD-INFO.json` names the
+   YosysHQ release it was built against (`yosys-release-tag`), and the build
+   fails unless it's `yosyshq-release` (`scripts/build.py`,
+   `check_yosys_release`).
+3. **Which date:** openXC7's Latest release, whose date is also a YosysHQ
+   release, after Logix Engine's tests pass with a local core built from it
+   (`scripts/build-dev.sh`). Once openXC7 is in the YosysHQ suite, its folder
+   goes away.
 
 ## Facts to check
 
