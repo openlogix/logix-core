@@ -38,6 +38,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fpgas  # noqa: E402  (scripts/fpgas.py)
+import pins as pins_file  # noqa: E402  (scripts/pins.py)
 
 PLATFORMS = ("darwin-arm64", "linux-x86-64", "windows-x86-64")
 
@@ -195,7 +196,8 @@ def check_yosys_release(core: Path, pins: dict) -> None:
     """openXC7 is built against one YosysHQ suite release and must run with
     its yosys (docs/design.md, openXC7): its package's BUILD-INFO.json names
     that release as `yosys-release-tag`, which must be the suite release
-    pins.json pins. A core that mixes them isn't published."""
+    pins.json pins (its yosyshq-release, which both components use). A core
+    that mixes them isn't published."""
     want = pins["components"]["oss-cad-suite"]["github"]["release"]
     info = core / "openxc7" / "BUILD-INFO.json"
     if not info.is_file():
@@ -237,7 +239,7 @@ def main() -> None:
     args = ap.parse_args()
 
     repo = Path(__file__).resolve().parent.parent
-    pins = json.loads((repo / "pins.json").read_text())
+    pins = pins_file.load(repo)
     work = Path(args.work).resolve()
     core = work / args.platform / "logix-core"
     shutil.rmtree(core, ignore_errors=True)

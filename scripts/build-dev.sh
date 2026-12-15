@@ -160,7 +160,9 @@ viewer_hash = vh.hexdigest()
 wdi_hash = "-"
 wdi_zip = "-"
 if platform == "windows-x86-64":
-    pins = json.loads((repo / "pins.json").read_text(encoding="utf-8"))
+    sys.path.insert(0, str(repo / "scripts"))
+    import pins as pins_file  # scripts/pins.py
+    pins = pins_file.load(repo)
     wdi_comp = pins["components"]["wdi-simple"]
     wdi_zip = wdi_comp["files"]["windows-x86-64"]
     wh = hashlib.sha256()
@@ -243,14 +245,16 @@ platforms_all = ("darwin-arm64", "linux-x86-64", "windows-x86-64")
 
 h = hashlib.sha256()
 h.update(f"platform:{platform}\0".encode("utf-8"))
-for rel in ("pins.json", "scripts/build.py", "scripts/fpgas.py"):
+for rel in ("pins.json", "scripts/build.py", "scripts/fpgas.py", "scripts/pins.py"):
     data = (repo / rel).read_bytes()
     h.update(rel.encode("utf-8") + b"\0")
     h.update(f"{len(data)}\0".encode("utf-8"))
     h.update(data)
     h.update(b"\0")
 
-pins = json.loads((repo / "pins.json").read_text(encoding="utf-8"))
+sys.path.insert(0, str(repo / "scripts"))
+import pins as pins_file  # scripts/pins.py
+pins = pins_file.load(repo)
 missing = False
 for name in sorted(pins["components"]):
     comp = pins["components"][name]
