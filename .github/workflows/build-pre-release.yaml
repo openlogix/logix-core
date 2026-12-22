@@ -104,6 +104,13 @@ jobs:
         shell: msys2 {0}
         run: scripts/build-wdi-simple.sh _wdi
 
+      # As ClamAV on the whole packages, below, but with Microsoft Defender,
+      # set up as on a user's computer, for what Open Logix builds itself.
+      - name: Scan with Microsoft Defender
+        uses: openlogix/.github/actions/scan-files-with-defender@main
+        with:
+          file-patterns: _wdi/*.zip
+
       - name: Upload the zip
         uses: actions/upload-artifact@v7
         with:
@@ -170,6 +177,12 @@ jobs:
       - name: Build Logix Viewer
         if: steps.cache.outputs.cache-hit != 'true'
         run: scripts/build-viewer.sh ${{ matrix.platform }} _viewer
+
+      - name: Scan with Microsoft Defender
+        if: matrix.platform == 'windows-x86-64'
+        uses: openlogix/.github/actions/scan-files-with-defender@main
+        with:
+          file-patterns: _viewer/*.tgz
 
       - name: Upload the package
         uses: actions/upload-artifact@v7
