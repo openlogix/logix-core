@@ -1,11 +1,9 @@
 # logix-core: design
 
-How Logix Engine gets its FPGA tools without Apio's packages, and why. This
-document replaces the Claude Doc "Open Logix: FPGA Tools Without Apio's
-Packages" (reviewed 2026-11-10), which is now obsolete. It's a Milestone 2
+How Logix Engine gets its FPGA tools without Apio's packages, and why. It's a Milestone 2
 goal of Logix Engine ("Decouple from Apio's releases", the engine's
-`docs/requirements.md`). How engines already on users' machines get a newer
-core is the dependency updates discussion's subject, not this document's.
+`docs/requirements.md`). Engines already on users' machines get a newer core
+through Logix Engine's remote config (below).
 
 > [!IMPORTANT]
 > **Use it through Logix Engine.** logix-core is meant only for [Logix Engine](https://www.openlogix.org/engine/), which downloads it and runs its tools. It isn't for use on its own, and its content and layout may change at any time.
@@ -22,7 +20,7 @@ core is the dependency updates discussion's subject, not this document's.
 - **Upstream releases, unchanged:** the workflow downloads each pinned
   upstream file at build time, as Apio does, unpacks it, and places its
   folder unchanged in the package. Engines download `logix-core`, never
-  upstream. Logix builds none of the tools, openXC7 included, with one
+  upstream. Open Logix builds none of the tools, openXC7 included, with one
   exception: **a tool upstream publishes no build of is built here** from
   its pinned upstream source, unmodified (the user's rule, 2026-11-13).
   Today that's only `wdi-simple`. Open Logix's own small programs the
@@ -44,7 +42,7 @@ core is the dependency updates discussion's subject, not this document's.
 
 ## Why
 
-- **Control:** the engine changes tools only when Logix decides, tested with
+- **Control:** the engine changes tools only when Open Logix decides, tested with
   its own engine, not when another project's daily job runs.
 - **Windows is next** (Milestone 3): Apio needs three more packages there.
 - **Fewer middle steps:** Apio's packages mostly repackage upstream releases.
@@ -56,7 +54,7 @@ committed binaries, and one is Apio's own data. Every package also carries
 a `BUILD-INFO.json`, and Apio's `config.jsonc` sets each platform's `PATH`
 and variables for them.
 
-| Apio package | What's in it | Taken from | macOS ARM | Linux x64 | Windows x64 | Logix |
+| Apio package | What's in it | Taken from | macOS ARM | Linux x64 | Windows x64 | Open Logix |
 | --- | --- | --- | --- | --- | --- | --- |
 | `definitions` | Apio's boards, FPGAs and programmers (`boards.jsonc`, `fpgas.jsonc`, `programmers.jsonc`), 100 examples | `fpgawars/apio-definitions` (Apio's own data) | yes | yes | yes | not used: Logix Catalog and the frontends' examples |
 | `oss-cad-suite` | the whole YosysHQ suite, copied as is (minus its `VERSION` file), with `dot` on macOS and Linux | YosysHQ `oss-cad-suite-build`, release `yosyshq-release` (`pins.json`) | `.tgz` (526 MB) | `.tgz` | `.tgz` | `oss-cad-suite/` |
@@ -124,7 +122,7 @@ but unused today.
    release's `BUILD-INFO.json`, beside the packages.
 6. **openXC7 stays upstream's to build:** it's built today in
    [`openXC7/distribution`](https://github.com/openXC7/distribution) and,
-   with no date set, is to move into the YosysHQ suite. Logix takes its
+   with no date set, is to move into the YosysHQ suite. Open Logix takes its
    release like the others and takes no responsibility for the build.
 7. **The engine's remote config** (`remote-config/logix-engine/<version>/`
    in the engine's repo, a config file per channel) names the release and
@@ -304,8 +302,6 @@ icon. Its source is this repo's `apps/viewer/` (Rust: tao, wry, muda, rfd).
 - [x] Whether the Windows suite has everything the engine runs, including a
   working `gowin_pack` and Python: yes, since the Windows promotion
   (2026-11-16; openXC7 2026-11-15 finds the suite's Python, apio#1194).
-- [ ] Whether the suite's `nextpnr-himbaechel` and the openXC7 build need the
-  same YosysHQ release, as Apio asserts.
 
 ## Sources
 
