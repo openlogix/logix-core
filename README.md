@@ -15,7 +15,7 @@
 > **Use it through Logix Engine.** logix-core is meant only for [Logix Engine](https://www.openlogix.org/engine/), which downloads it and runs its tools. It isn't for use on its own, and its content and layout may change at any time. To use these tools, use Logix Engine or a frontend built on it, such as [Logix IDE](https://www.openlogix.org/ide/).
 
 `logix-core` is the package of open source FPGA tools that Logix Engine
-downloads: one `.tgz` per platform, published here as dated pre-releases.
+downloads: one `.tgz` per platform, published here as dated releases.
 It isn't an Open Logix product and has no product page.
 
 Inside each package, every tool is in a folder of its own. Each is its
