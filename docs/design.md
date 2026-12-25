@@ -178,6 +178,44 @@ publishing a pre-release, run `scripts/build-dev.sh`:
    to `stdout`, so Logix Engine can be pointed at it directly via
    `LOGIX_DEV_ENGINE_CORE_FOLDER="$(scripts/build-dev.sh)"`.
 
+### Evaluating a tool release
+
+How to decide whether a newer YosysHQ release (yosys, nextpnr and the rest of
+the OSS CAD Suite, with openXC7 built on it) is good to move to. Only for a
+release there's a need for, such as one with a fix we want. A tool can break
+a design without a word: yosys 0.71 built some block RAM tables wrong
+([yosys#6598](https://github.com/YosysHQ/yosys/issues/6598)), and only a
+flickering LED showed it.
+
+1. **Pick a date** both the OSS CAD Suite and openXC7 have released
+   (`openXC7/distribution`'s Latest is the newest that passed its validation).
+2. **Unpack it,** without changing `pins.json`:
+   `scripts/build-dev.sh --yosyshq-release=<yyyy-mm-dd>`. It prints the
+   folder. Do the same with the pinned date for the tools in use, or use an
+   unpacked logix-core release.
+3. **Compare:** `scripts/compare-tools.py --old <folder> --new <folder>
+   --engine <folder with logix-engine> --examples <logix-ide clone>/examples
+   --catalog <logix-catalog clone>`. Logix Engine builds every Logix IDE
+   example and every design in `compare/regressions/` with both. Then each
+   testbench runs with the synthesized circuit next to the design, which must
+   give the same outputs. The report lists new failures, warnings, unknown
+   block RAM bits, and changes in size and clock speed. Try one board first
+   with `--filter`. Results are kept, so a second run does only what changed.
+4. **Explain each difference** the report asks to look at. A new size or
+   speed is often only a new way to count or estimate it.
+5. **Try it on boards,** at least one per toolchain at hand: an upload, the
+   serial port and the debugger, with `LOGIX_DEV_ENGINE_CORE_FOLDER` or Logix
+   IDE's `scripts/run.sh --core-repo-dir`. The comparison stops at synthesis:
+   only a board tests place and route, the bitstream and the programmers.
+6. **An Open Logix developer approves,** then move the pin (next section).
+
+**When a tool bug gets past this,** add a small design that shows it to
+`compare/regressions/<board>/<name>/`, in Logix IDE's example format with a
+testbench, and check that the comparison finds it with the bad release.
+`compare/models.v` holds simulation models of cells that yosys's own library
+only declares. `scripts/logix_engine.py` is a copy of Logix Engine's sample
+client (its `docs/scripts/`).
+
 ### Moving to a new upstream release (such as a newer YosysHQ suite)
 
 1. A pull request here changes the pinned version.
