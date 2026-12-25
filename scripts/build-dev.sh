@@ -2,7 +2,7 @@
 # Prepares an unpacked local logix-core for the host platform without .tgz
 # compression, for local development with LOGIX_DEV_ENGINE_CORE_FOLDER.
 #
-# Usage: scripts/build-dev.sh [--work <folder>] [--force]
+# Usage: scripts/build-dev.sh [--work <folder>] [--yosyshq-release=<date>] [--force]
 #
 # Progress and tool output go to stderr; stdout prints only the absolute path
 # to <work>/<platform>/logix-core on success.
@@ -11,13 +11,18 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: scripts/build-dev.sh [--work <folder>] [--force]
+Usage: scripts/build-dev.sh [--work <folder>] [--yosyshq-release=<date>] [--force]
 
 Prepares an unpacked local logix-core for the current platform and prints its
 absolute path on stdout (all progress output goes to stderr).
 
 Options:
   --work <folder>  Work and cache folder (default: ~/.logix/core-dev)
+  --yosyshq-release=<yyyy-mm-dd>
+                   Try another YosysHQ release than pins.json's, without
+                   changing it: the core goes in a folder of its own,
+                   <work>/<platform>-<date>/logix-core (docs/design.md,
+                   Evaluating a tool release)
   --force          Rebuild local components and re-unpack logix-core even when
                    cached stamps match
   -h, --help       Show this help and exit
@@ -25,6 +30,7 @@ EOF
 }
 
 work="$HOME/.logix/core-dev"
+release=""
 force=0
 
 while [ $# -gt 0 ]; do
@@ -45,6 +51,17 @@ while [ $# -gt 0 ]; do
         usage >&2
         exit 2
       fi
+      shift
+      ;;
+    --yosyshq-release=*)
+      release="${1#--yosyshq-release=}"
+      case "$release" in
+        [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
+        *)
+          echo "error: --yosyshq-release requires a yyyy-mm-dd date" >&2
+          exit 2
+          ;;
+      esac
       shift
       ;;
     --force)
@@ -231,7 +248,7 @@ if [ "$platform" = "windows-x86-64" ]; then
 fi
 
 compute_core_stamp() {
-  "$py" - "$repo" "$work" "$platform" <<'PY'
+  "$py" - "$repo" "$work" "$platform" "$release" <<'PY'
 import hashlib
 import json
 import sys
@@ -240,6 +257,7 @@ from pathlib import Path
 repo = Path(sys.argv[1])
 work = Path(sys.argv[2])
 platform = sys.argv[3]
+release = sys.argv[4]
 downloads = work / "downloads" / platform
 platforms_all = ("darwin-arm64", "linux-x86-64", "windows-x86-64")
 
@@ -254,7 +272,7 @@ for rel in ("pins.json", "scripts/build.py", "scripts/fpgas.py", "scripts/pins.p
 
 sys.path.insert(0, str(repo / "scripts"))
 import pins as pins_file  # scripts/pins.py
-pins = pins_file.load(repo)
+pins = pins_file.load(repo, release)
 missing = False
 for name in sorted(pins["components"]):
     comp = pins["components"][name]
@@ -273,12 +291,12 @@ for name in sorted(pins["components"]):
 
 status = "missing" if missing else "ready"
 print(f"{status}:{h.hexdigest()}")
-print((work / platform / "logix-core").resolve())
+print((work / (platform + (f"-{release}" if release else "")) / "logix-core").resolve())
 PY
 }
 
-core="$work/$platform/logix-core"
-core_stamp_file="$work/core-$platform.stamp"
+core="$work/$platform${release:+-$release}/logix-core"
+core_stamp_file="$work/core-$platform${release:+-$release}.stamp"
 
 stamp_out="$(compute_core_stamp)"
 {
@@ -299,7 +317,8 @@ if [ "$force" -eq 0 ] \
 fi
 
 echo "Preparing unpacked logix-core ($platform)..." >&2
-"$venv_py" "$repo/scripts/build.py" --platform "$platform" --work "$work" >&2
+"$venv_py" "$repo/scripts/build.py" --platform "$platform" --work "$work" \
+  ${release:+--yosyshq-release "$release"} >&2
 
 final_stamp_out="$(compute_core_stamp)"
 {

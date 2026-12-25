@@ -26,11 +26,13 @@ def _fill(value, names: dict):
     return value
 
 
-def load(repo: Path) -> dict:
+def load(repo: Path, release: str = "") -> dict:
+    """The pins, with another YosysHQ release than the pinned one when
+    `release` gives one (docs/design.md, Evaluating a tool release)."""
     pins = json.loads((repo / "pins.json").read_text(encoding="utf-8"))
-    release = pins.get("yosyshq-release", "")
+    release = release or pins.get("yosyshq-release", "")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", release):
-        raise SystemExit(f"pins.json: yosyshq-release must be a yyyy-mm-dd date, not {release!r}")
+        raise SystemExit(f"yosyshq-release must be a yyyy-mm-dd date, not {release!r}")
     names = {"YOSYSHQ_RELEASE": release, "YOSYSHQ_YYYYMMDD": release.replace("-", "")}
     pins["components"] = _fill(pins["components"], names)
     return pins

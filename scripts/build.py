@@ -236,12 +236,17 @@ def main() -> None:
     ap.add_argument("--out", default=None, help="folder for the .tgz (omit to leave unpacked)")
     ap.add_argument("--work", default="_work", help="scratch folder for downloads")
     ap.add_argument("--package-tag", default="", help="yyyymmdd for the file name")
+    ap.add_argument("--yosyshq-release", default="",
+                    help="try another YosysHQ release (yyyy-mm-dd) than pins.json's, unpacked in a "
+                         "folder of its own (docs/design.md, Evaluating a tool release)")
     args = ap.parse_args()
+    if args.yosyshq_release and args.out:
+        ap.error("--yosyshq-release is for local evaluation: a package is built from pins.json alone")
 
     repo = Path(__file__).resolve().parent.parent
-    pins = pins_file.load(repo)
+    pins = pins_file.load(repo, args.yosyshq_release)
     work = Path(args.work).resolve()
-    core = work / args.platform / "logix-core"
+    core = work / (args.platform + (f"-{args.yosyshq_release}" if args.yosyshq_release else "")) / "logix-core"
     shutil.rmtree(core, ignore_errors=True)
     core.mkdir(parents=True)
 

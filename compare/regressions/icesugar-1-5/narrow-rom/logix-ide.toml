@@ -1,0 +1,5 @@
+# A design that a tool release built wrong (docs/design.md, Evaluating a tool
+# release): a 12-bit wide table in a 16-bit wide block RAM. yosys 0.71 left
+# bits of the used part unknown (YosysHQ/yosys#6598), so the LED flickered.
+board = "icesugar-1-5"
+summary = "Fades the RGB LED with a 12-bit gamma table in a block RAM."
