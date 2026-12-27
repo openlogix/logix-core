@@ -103,7 +103,13 @@ $global:_LogixOldPrompt = $function:prompt
 
 function global:deactivate {
     foreach ($name in @($global:_LogixOld.Keys)) {
-        [Environment]::SetEnvironmentVariable($name, $global:_LogixOld[$name])
+        # Not SetEnvironmentVariable with $null: PowerShell 7 then leaves an
+        # empty variable.
+        if ($null -eq $global:_LogixOld[$name]) {
+            Remove-Item "env:$name" -ErrorAction SilentlyContinue
+        } else {
+            Set-Item "env:$name" $global:_LogixOld[$name]
+        }
     }
     $function:global:prompt = $global:_LogixOldPrompt
     Remove-Variable -Scope Global _LogixOld, _LogixOldPrompt

@@ -55,7 +55,7 @@ def powershell(script: Path) -> str:
         lines.append(f'Write-Output "AT {name} $((Get-Command {name}).Source)"')
         lines.append(f'cmd /c "{tool} >""%OUT%"" 2>&1"; if ($LASTEXITCODE) {{ Write-Output "BAD {tool}: $LASTEXITCODE"; Get-Content $env:OUT }}')
     lines += ["deactivate", 'Write-Output "PROMPT $(prompt)"',
-              'if ($before -ne (Get-ChildItem env: | Out-String)) { Write-Output "BAD: something is left" }',
+              'if ($before -ne (Get-ChildItem env: | Out-String)) { Write-Output "BAD: something is left"; Write-Output $before; Get-ChildItem env: | Out-String }',
               'if (Get-Command deactivate -ErrorAction SilentlyContinue) { Write-Output "BAD: deactivate is left" }',
               "Write-Output END"]
     return "\r\n".join(lines)
