@@ -39,12 +39,44 @@ are a separate package, built by [Logix Catalog](https://github.com/openlogix/lo
 
 **Problems or ideas?** Report them in [Logix Engine's issues](https://github.com/openlogix/logix-engine/issues/new/choose): this repo takes no issues. Security problems: report them privately, as [SECURITY.md](https://github.com/openlogix/.github/blob/main/SECURITY.md) says.
 
+## Running the tools in a terminal
+
+For diagnostics, such as reproducing a problem in yosys for its developers,
+each package has scripts that set up a terminal to run its tools by name
+(`yosys`, `nextpnr-ice40`, `nextpnr-xilinx`, `openFPGALoader`,
+`verible-verilog-format` and the rest), with the folders and variables
+Logix Engine gives them. They aren't for normal use or for scripts: those
+use Logix Engine.
+
+**macOS and Linux** (bash or zsh):
+
+```sh
+source /path/to/logix-core/logix-environment
+```
+
+**Windows, Command Prompt:**
+
+```bat
+C:\path\to\logix-core\logix-environment.bat
+```
+
+**Windows, PowerShell** (the first line lets this window run scripts):
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+. C:\path\to\logix-core\logix-environment.ps1
+```
+
+The prompt then starts with `(logix-core)`. `deactivate` turns it off; in
+the Command Prompt, close the window. Logix Engine's `get_engine_info` says
+where its logix-core folder is.
+
 ## How it's made
 
 [`pins.json`](pins.json) pins each tool's upstream release; it changes only
 by pull request. [`scripts/build.py`](scripts/build.py) downloads the pinned
 files, unpacks each into its folder unchanged, writes `logix-core.json` and
-packs a reproducible `.tgz`, so the same pins always give the same SHA-256.
+the `logix-environment` scripts, and packs a reproducible `.tgz`, so the same pins always give the same SHA-256.
 The [build workflow](.github/workflows/build-pre-release.yaml) runs it for
 each platform and publishes the day's pre-release, on every change and daily. Old pre-releases are deleted by the shared policy: one stays while a remote config names it, or while it's among the 5 newest. [`docs/design.md`](docs/design.md)
 has the reasons and the processes.

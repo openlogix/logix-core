@@ -264,6 +264,26 @@ on Windows). libwdi publishes Zadig built, but not `wdi-simple`, so:
 5. **Moving to a new libwdi release:** change the tag and commit (and the
    WDK pin, if libwdi asks for another one) in one pull request.
 
+### The environment scripts
+
+`logix-environment` (macOS and Linux, bash and zsh), `logix-environment.bat`
+and `logix-environment.ps1` (Windows) at the package's top set up a terminal
+to run the tools by name (the user's idea and name, 2026-12-27, in place of
+a way to run tools in the engine, as Apio's `apio raw`).
+
+- **For people, for diagnostics.** The engine doesn't use them, and AI
+  agents aren't told about them: they use the engine's tools.
+- **Generated** by `scripts/environment.py` from the same `run.path` and
+  `run.env` the engine reads in `logix-core.json`, so they can't differ.
+- **One `PATH` for every tool,** while the engine gives each tool its own
+  component's. That's the same as long as no file is in two of the folders;
+  the build fails when one is.
+- **They add to the person's environment,** while the engine passes a tool
+  almost none of it. They clear only the variables known to change what the
+  tools do (`CLEARED`).
+- **Tested** by `scripts/test-environment.py`, in every shell on each
+  platform's own runner, before a pre-release is published.
+
 ### Logix Viewer
 
 Open Logix's own program, not an upstream tool (logix-engine's
