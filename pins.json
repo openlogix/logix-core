@@ -1,6 +1,6 @@
 {
   "$comment": "What logix-core is made of: each tool's pinned upstream release (or, for a tool upstream publishes no build of, its pinned upstream source, which logix-core builds unmodified: build, with platforms naming the only platforms that have it): files, URL and run folders per platform (path: the PATH folders, relative to the component, the first holding its programs; ../ reaches another component; env: variables naming folders, relative to the component, per platform where needed), or one value for every platform (elkjs). Changed only by pull request (docs/design.md, Processes). yosyshq-release is the one YosysHQ release date for both oss-cad-suite and openxc7: openXC7 publishes one build per YosysHQ suite release, tagged with that date, so the two always move together; their release and file names use it as ${YOSYSHQ_RELEASE} (yyyy-mm-dd) and ${YOSYSHQ_YYYYMMDD}. scripts/build.py reads it (through scripts/pins.py, which fills those in). Boards aren't here: they're the logix-catalog package. The list of FPGAs the tools can build is generated from their databases (scripts/fpgas.py).",
-  "yosyshq-release": "2026-12-14",
+  "yosyshq-release": "2026-12-25",
   "components": {
     "oss-cad-suite": {
       "description": "YosysHQ OSS CAD Suite: yosys, nextpnr, icestorm, Project Trellis, Apycula, Icarus Verilog, Verilator, openFPGALoader and more",
