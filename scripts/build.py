@@ -10,7 +10,8 @@ source, such as wdi-simple, must already be in the downloads folder), unpacks ea
 into its own subfolder unchanged (only a single top-level folder is
 stripped), checks that the programs Logix Engine runs are there, and writes
 logix-core.json (what's inside, how to run it, and the FPGAs the tools can
-build: scripts/fpgas.py).
+build: scripts/fpgas.py) and the logix-environment scripts, for running the
+tools in a terminal (scripts/environment.py).
 
 With --out, packs the unpacked folder as a reproducible .tgz (fixed file
 order, times and owners, so the same pins give the same bytes and the same
@@ -37,6 +38,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import environment  # noqa: E402  (scripts/environment.py)
 import fpgas  # noqa: E402  (scripts/fpgas.py)
 import pins as pins_file  # noqa: E402  (scripts/pins.py)
 
@@ -292,6 +294,8 @@ def main() -> None:
     # Engine checks its pinned catalog against it.
     meta["fpgas"] = fpgas.list_fpgas(core)
     (core / "logix-core.json").write_text(json.dumps(meta, indent=2) + "\n")
+    # The same folders and variables, for a person in a terminal.
+    environment.write(core, meta)
 
     if args.out is None:
         print(f"Unpacked logix-core ({args.platform}): {core}")

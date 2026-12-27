@@ -244,8 +244,53 @@ jobs:
           path: _out/*
           compression-level: 0
 
-  pre-release:
+  # The logix-environment scripts, in every shell of the platform each
+  # package is for: the tools they put on PATH are the package's and start.
+  test-environment:
     needs: [prepare, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: darwin-arm64
+            runner: macos-latest
+          - platform: linux-x86-64
+            runner: ubuntu-22.04
+          - platform: windows-x86-64
+            runner: windows-2025
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout this repo
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install zsh
+        if: matrix.platform == 'linux-x86-64'
+        run: sudo apt-get update && sudo apt-get install -y zsh
+
+      - name: Download the package
+        uses: actions/download-artifact@v8
+        with:
+          name: logix-core-${{ matrix.platform }}
+          path: _package
+
+      - name: Unpack it
+        run: python -c "import glob, tarfile; tarfile.open(glob.glob('_package/*.tgz')[0]).extractall('_core', filter='tar')"
+
+      - name: Test the environment scripts
+        run: python scripts/test-environment.py _core
+
+  # Only from main: a manual run on another branch builds and tests.
+  pre-release:
+    if: github.ref == 'refs/heads/main'
+    needs: [prepare, build, test-environment]
     runs-on: ubuntu-latest
     steps:
       - name: Read the build info
