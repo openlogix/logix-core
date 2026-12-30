@@ -44,7 +44,7 @@ through Logix Engine's remote config (below).
 
 - **Control:** the engine changes tools only when Open Logix decides, tested with
   its own engine, not when another project's daily job runs.
-- **Windows is next** (Milestone 3): Apio needs three more packages there.
+- **Windows** (Milestone 3, done): Apio needs three more packages there.
 - **Fewer middle steps:** Apio's packages mostly repackage upstream releases.
 
 ## What was in Apio's packages
